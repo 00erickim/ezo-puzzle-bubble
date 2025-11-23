@@ -1,0 +1,448 @@
+/* @font-face 규칙은 그대로 둡니다 */
+@font-face {
+  font-family: 'MyGameFont';
+  src: url('fonts/Doto_Rounded-ExtraBold.ttf') format('truetype');
+  font-weight: normal; font-style: normal;
+}
+
+body {
+    background-image: url('images/background.png'); /* 배경 이미지 */
+    background-size: cover; background-repeat: no-repeat; background-position: center;
+    margin: 0; height: 100vh; font-family: sans-serif; overflow: hidden;
+    /* body가 직접 게임 캔버스를 중앙 정렬합니다. */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* position: relative; */ /* 자식 absolute 요소 기준 (필수는 아님) */
+}
+
+
+/* ★★★ 왼쪽: 랭킹 (화면 왼쪽에 고정) ★★★ */
+#ranking-container {
+    position: fixed;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    
+    display: flex;
+    flex-direction: column;    
+
+    background-color: rgba(251, 251, 251, 0.7);
+    color: rgb(0, 0, 0);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+    width: 300px;
+    
+    /* ★★★ 바로 이 줄을 추가하세요! ★★★ */
+    min-height: 500px; /* (원하는 '최소 높이' 픽셀값) */
+    /* ★★★★★★★★★★★★★★★★★★★ */
+
+    max-height: 100vh;
+    overflow-y: auto;
+    font-family: 'MyGameFont', sans-serif;
+    box-sizing: border-box;
+    z-index: 100;
+}
+#ranking-container h2 { 
+    margin-top: 0;
+     text-align: center; 
+     color: #ffd700; 
+     text-shadow: 1px 1px 2px black; 
+     font-size: 1.8em;
+     margin-bottom: 15px;
+}
+#ranking-list { 
+    list-style-type: decimal; 
+    padding-left: 10px; 
+    margin-bottom: 0; 
+}
+#ranking-list li {
+    justify-content: space-between; 
+    display: flex; 
+    margin-bottom: 10px; 
+    font-size: 1.5em; 
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+}
+#ranking-list li span { 
+    font-weight: bold; 
+    margin-left: 10px; 
+    color: #000000; 
+}
+
+
+/* ★★★ 중앙: 캔버스 컨테이너 (body가 중앙 정렬) ★★★ */
+#canvas-container {
+    position: relative; /* 점수 표시 위치의 기준 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    /* 캔버스 크기 자체는 HTML에서 정해짐 */
+}
+
+/* h1 태그는 HTML에 없으므로 삭제 (필요하면 추가) */
+
+#gameCanvas {
+    background-color: transparent;
+    display: block;
+    /* HTML에서 900x1100 크기를 가짐 */
+    /* CSS로 크기를 조절하면 픽셀이 깨질 수 있으니, body 정렬로 중앙에 둡니다. */
+    /* 만약 캔버스가 너무 크다면 여기서 크기를 %로 조절합니다 */
+    
+    
+
+    
+    image-rendering: pixelated;
+}
+
+/* ★★★ 오른쪽: 점수 (화면 오른쪽에 고정) ★★★ */
+#score-container {
+    position: fixed; /* 화면 스크롤과 상관없이 고정 */
+    right: 20px; /* 오른쪽 가장자리에서 20px 띄움 */
+    top: 50%; /* 세로 중앙 정렬 시작점 */
+    transform: translateY(-50%); /* 세로 중앙 정렬 완료 */
+
+    background-color: rgba(255, 253, 253, 0.2);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    width: 250px;
+    max-height: 90vh;
+    font-family: 'MyGameFont', sans-serif;
+    box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center;
+    z-index: 100; /* 항상 위에 표시 */
+}
+#score-container h2 { margin-top: 0; margin-bottom: 10px; color: #ffd700; text-shadow: 1px 1px 2px black; font-size: 1.8em; }
+#score-display { font-size: 3em; font-weight: bold; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); color: #fff; margin-bottom: 20px; }
+#time-display { font-size: 3em; font-weight: bold; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); color: #ffc0cb; }
+
+
+/* ★★★ 작은 화면 대응 미디어 쿼리 ★★★ */
+@media (max-width: 1500px) { /* 캔버스 + 사이드 패널 2개 너비 고려 */
+    /* 캔버스 크기를 줄여서 패널과 겹치지 않게 함 */
+    #gameCanvas { max-width: calc(100vw - 580px); } /* 580px = 패널 2개 너비 + 여백 */
+}
+@media (max-width: 900px) {
+    body { flex-direction: column; align-items: center; justify-content: flex-start; padding: 5px; }
+    /* 패널들을 static으로 변경하여 화면 흐름대로 배치 */
+    #ranking-container, #score-container {
+        position: static;
+        transform: none;
+        width: 90%; max-height: 30vh; margin-bottom: 10px;
+    }
+    #canvas-container { order: 1; width: 90%; } /* 캔버스 컨테이너 순서 1번 */
+    #ranking-container { order: 2; } /* 랭킹 순서 2번 */
+    #score-container { order: 3; } /* 점수 순서 3번 */
+    #gameCanvas {
+         height: auto; width: 100%; max-height: 70vh;
+         aspect-ratio: 900 / 1100;
+         border: 5px solid #ffffff;
+    }
+     #score-display { font-size: 2.5em; margin-bottom: 10px;}
+     #time-display {font-size: 2.5em;}
+}
+
+
+
+/* @font-face 규칙은 그대로 둡니다 */
+@font-face {
+  font-family: 'MyGameFont';
+  src: url('fonts/Doto_Rounded-ExtraBold.ttf') format('truetype');
+  font-weight: normal; font-style: normal;
+}
+
+body {
+    background-image: url('images/start_screen.png'); /* ★ (수정) 기본 배경을 '시작 화면'으로 변경 */
+    background-size: cover; background-repeat: no-repeat; background-position: center;
+    margin: 0; height: 100vh; font-family: sans-serif; overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ★★★ (새로 추가) 시작 화면 ★★★ */
+#start-screen {
+    position: fixed; /* 전체 화면을 덮도록 고정 */
+    top: -0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex; /* Flexbox로 "Click to Start" 텍스트 정렬 */
+    flex-direction: column;
+    justify-content: flex-end; /* 텍스트를 화면 하단으로 */
+    align-items: center; /* 텍스트를 가로 중앙으로 */
+    padding-bottom: -60px; /* 바닥에서 100px 띄움 */
+    
+    color: white;
+    font-family: 'MyGameFont', sans-serif;
+    font-size: 3em;
+    font-weight: bold;
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 1);
+    cursor: pointer;
+    z-index: 1000; /* 항상 모든 것 위에 표시 */
+    box-sizing: border-box; /* 패딩을 크기에 포함 */
+}
+
+/* ★★★ (새로 추가) UI 숨기기/보이기용 헬퍼 클래스 ★★★ */
+.screen-hidden {
+    display: none !important; /* !important를 써서 확실하게 숨깁니다. */
+}
+
+
+/* ★★★ 왼쪽: 랭킹 (화면 왼쪽에 고정) ★★★ */
+#ranking-container {
+    position: fixed;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    
+    display: none; /* ★ (수정!) 게임 시작 전에는 숨깁니다. */
+    flex-direction: column;    
+
+    background-color: rgba(251, 251, 251, 0.7);
+    color: rgb(0, 0, 0);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+    width: 300px;
+    min-height: 500px;
+    max-height: 100vh;
+    overflow-y: auto;
+    font-family: 'MyGameFont', sans-serif;
+    box-sizing: border-box;
+    z-index: 100;
+}
+#ranking-container h2 { 
+    margin-top: 0;
+    text-align: center; 
+    color: #ffd700; 
+    text-shadow: 1px 1px 2px black; 
+    font-size: 1.8em;
+    margin-bottom: 15px;
+}
+#ranking-list { 
+    list-style-type: decimal; 
+    padding-left: 10px; 
+    margin-bottom: 0;
+    margin-top: 0; /* ★ (추가!) 제목과 목록 사이 여백 제거 */
+}
+#ranking-list li {
+    justify-content: space-between; 
+    display: flex; 
+    margin-bottom: 10px; 
+    font-size: 1.5em; 
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+}
+#ranking-list li span { 
+    font-weight: bold; 
+    margin-left: 10px; 
+    color: #000000; 
+}
+
+
+/* ★★★ 중앙: 캔버스 컨테이너 (body가 중앙 정렬) ★★★ */
+#canvas-container {
+    position: relative; 
+    display: none; /* ★ (수정!) 게임 시작 전에는 숨깁니다. */
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+#gameCanvas {
+    background-color: transparent;
+    display: block;
+    image-rendering: pixelated;
+}
+
+/* ★★★ 오른쪽: 점수 (화면 오른쪽에 고정) ★★★ */
+#score-container {
+    position: fixed; 
+    right: 20px; 
+    top: 50%; 
+    transform: translateY(-50%); 
+
+    background-color: rgba(255, 253, 253, 0.2);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    width: 250px;
+    max-height: 90vh;
+    font-family: 'MyGameFont', sans-serif;
+    box-sizing: border-box;
+    display: none; /* ★ (수정!) 게임 시작 전에는 숨깁니다. */
+    flex-direction: column; 
+    align-items: center;
+    z-index: 100;
+}
+#score-container h2 { margin-top: 0; margin-bottom: 10px; color: #ffd700; text-shadow: 1px 1px 2px black; font-size: 1.8em; }
+#score-display { font-size: 3em; font-weight: bold; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); color: #fff; margin-bottom: 20px; }
+#time-display { font-size: 3em; font-weight: bold; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); color: #ffc0cb; }
+
+
+/* ★★★ 작은 화면 대응 미디어 쿼리 ★★★ */
+/* (미디어 쿼리 부분은 변경 없이 그대로 둡니다) */
+@media (max-width: 1500px) { 
+    #gameCanvas { max-width: calc(100vw - 580px); } 
+}
+@media (max-width: 900px) {
+    /* ... (변경 없음) ... */
+}
+
+/* ★★★ (새로 추가) 닉네임 팝업 스타일 ★★★ */
+#nickname-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0); /* 반투명 검은 배경 */
+    display: flex; /* (JS가 .screen-hidden을 지우면 flex로 바뀜) */
+    justify-content: center;
+    align-items: center;
+
+    padding-top: 15vh;
+    z-index: 2000; /* 모든 것 위에 표시 */
+}
+
+#nickname-popup .popup-box {
+    background-color: rgb(217, 242, 247,0);
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(3, 3, 3, 0.1);
+    text-align: center;
+    font-family: 'MyGameFont', sans-serif;
+    width: 800px; /* (원하는 가로 폭, 예: 500px) */
+    box-sizing: border-box; /* (패딩을 폭 안에 포함시킴) */
+}
+
+#nickname-popup h2 {
+    color: #ff4444; /* Game Over 텍스트 색상 */
+    font-size: 2.5em;
+    margin: 0 0 10px 0;
+    text-shadow: 1px 1px 2px #333;
+}
+
+#nickname-popup p {
+    font-size: 1.5em;
+    color: #333;
+    margin: 0 0 15px 0;
+}
+
+#nickname-popup input {
+    font-family: 'MyGameFont', sans-serif;
+    font-size: 1.5em;
+    padding: 10px;
+    width: 250px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+    text-align: center;
+    
+    box-sizing: border-box;
+}
+
+#nickname-popup button {
+    font-family: 'MyGameFont', sans-serif;
+    font-size: 1.5em;
+    padding: 10px 30px;
+    background-color: #ffd700; /* 랭킹 제목과 동일한 노란색 */
+    color: black;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.2s;
+}
+
+#nickname-popup button:hover {
+    background-color: #ffec8a;
+}
+/* ★★★ (새로 추가) 닉네임 팝업 가로 정렬용 ★★★ */
+#nickname-popup .popup-controls {
+    display: flex;           /* 1. 자식 요소들을 가로로 배치 */
+    align-items: center;     /* 2. 세로로 중앙 정렬 (가장 중요!) */
+    justify-content: center; /* 3. 그룹을 수평 중앙에 배치 */
+    margin-top: 15px;        /* 'GAME OVER' 글씨와 간격 띄우기 */
+}
+/* ★★★ (새로 추가) 레벨 시작 애니메이션 스타일 ★★★ */
+
+/* 1. 애니메이션 효과 (커졌다 사라지기) */
+@keyframes fadeInOutScale {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+}
+
+/* 2. 애니메이션 컨테이너 (틀) */
+#level-start-animation {
+    position: absolute; /* 캔버스 위에 겹치기 */
+    top: 40%; /* 캔버스 중앙보다 살짝 위 */
+    left: 50%;
+    transform: translate(-50%, -50%); /* 정확한 중앙 정렬 */
+    
+    display: flex; /* 내부 요소 정렬용 */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    
+    z-index: 100; /* 캔버스(0)보다 위 */
+    
+    opacity: 0; /* 평소엔 투명 */
+    pointer-events: none; /* 클릭 방지 */
+}
+
+/* 3. "LEVEL" PNG 이미지 */
+#level-start-animation #level-title-img {
+    width: 400px; /* ★ 이미지 크기 (조절 가능) */
+    height: auto;
+}
+
+/* 4. "1" 숫자 텍스트 */
+#level-start-animation #level-number-text {
+    position: absolute; /* 이미지 위에 겹치기 */
+    
+    /* ★★★ (중요) 이미지에 맞게 이 값을 조절하세요! ★★★ */
+    top: 48%; 
+    
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    font-family: 'MyGameFont', sans-serif;
+    font-size: 3em; /* ★ 숫자 크기 (조절 가능) */
+    color: yellow; /* ★ 숫자 색 (조절 가능) */
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.7);
+}
+
+/* 5. JS가 .show를 붙이면 애니메이션 실행 */
+#level-start-animation.show {
+    display: flex; /* (숨김 해제) */
+    opacity: 1;
+    animation: fadeInOutScale 2s ease-in-out forwards; /* 2초간 실행 */
+}
+body {
+    margin: 0;
+    overflow: hidden;
+    background-color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 50vh;
+    font-family: 'MyGameFont', sans-serif;
+    color: white;
+
+    /* ★★★ (새로 추가) 픽셀 아트 렌더링을 위한 속성 ★★★ */
+    image-rendering: pixelated; /* 최신 브라우저 */
+    image-rendering: -moz-crisp-edges; /* Firefox */
+    image-rendering: -webkit-optimize-contrast; /* Webkit (Chrome, Safari 구버전) */
+    image-rendering: optimizeSpeed; /* Edge */
+    /* ★★★ (추가 끝) ★★★ */
+}

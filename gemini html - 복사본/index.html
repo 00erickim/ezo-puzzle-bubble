@@ -1,0 +1,46 @@
+<!DOCTYPE html> <html lang="ko"> <head>
+    <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>퍼즐버블 만들기</title> <link rel="stylesheet" href="style.css"> </head>
+<body>
+    <div id="start-screen">
+        <p>-CLICK TO START-</p>
+    </div>
+    <div id="game-container">
+        <div id="ranking-container">
+            <h2>Ranking</h2>
+            <ol id="ranking-list"></ol>
+        </div>
+        <div id="canvas-container">
+            
+            <canvas id="gameCanvas" width="800" height="1080"></canvas>
+            <div id="level-start-animation" class="screen-hidden">
+                <img id="level-title-img" src="images/level.png" alt="LEVEL">
+                <span id="level-number-text">1</span>
+            </div>
+        </div>
+        <div id="score-container">
+            <h2>Score</h2>
+            <div id="score-display">0</div>
+            <h2 style="margin-top: 30px;">Time</h2>
+            <div id="time-display">2:00</div>
+        </div>
+    </div>
+    <div id="nickname-popup" class="screen-hidden">
+        <div class="popup-box">
+        <div class="popup-controls">
+            <p>Enter your name:</p>
+            <input type="text" id="playerNameInput" maxlength="10">
+            <button id="saveScoreButton">Save</button>
+        </div>
+        </div>
+    </div>
+    
+    <audio id="bgm" loop>
+        <source src="audio/bgm.mp3" type="audio/mpeg">
+        브라우저가 오디오를 지원하지 않습니다.
+    </audio>
+
+    <script src="script.js" defer></script>
+</body>
+
+
+</html>
